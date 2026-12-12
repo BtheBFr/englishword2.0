@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Изучение English-Word</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  [hidden]{display:none !important}
+
+  body{
+    background:#07080c;
+    color:#e8eaf2;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(650px 420px at 12% -5%, rgba(124,92,255,.25), transparent 70%),
+      radial-gradient(700px 500px at 88% 5%, rgba(57,208,255,.16), transparent 70%),
+      radial-gradient(700px 600px at 50% 105%, rgba(255,92,170,.12), transparent 70%);
+  }
+
+  .app{
+    position:relative;z-index:1;
+    max-width:760px;margin:0 auto;
+    padding:34px 20px 70px;
+  }
+
+  /* ---------- Header ---------- */
+  .topbar{display:flex;align-items:center;gap:14px;margin-bottom:34px}
+  .logo{
+    width:48px;height:48px;flex:0 0 48px;
+    border:none;border-radius:15px;cursor:pointer;
+    background:linear-gradient(140deg,#7c5cff,#39d0ff);
+    color:#fff;font-weight:800;font-size:15px;letter-spacing:.5px;
+    box-shadow:0 10px 28px -10px rgba(124,92,255,.9);
+    transition:transform .18s ease, box-shadow .18s ease;
+    font-family:inherit;
+  }
+  .logo:hover{transform:translateY(-2px) rotate(-3deg);box-shadow:0 16px 34px -12px rgba(124,92,255,1)}
+  h1{
+    margin:0;font-size:clamp(19px,4.6vw,26px);font-weight:750;letter-spacing:-.02em;
+    background:linear-gradient(90deg,#ffffff,#b9c0ff 60%,#7fe3ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{margin:3px 0 0;font-size:13px;color:#7d84a0}
+
+  /* ---------- Screens ---------- */
+  .screen{animation:fade .28s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- Menu ---------- */
+  .menu{display:flex;flex-direction:column;gap:14px}
+  .mode-btn{
+    display:flex;align-items:center;gap:16px;width:100%;
+    padding:19px 20px;text-align:left;cursor:pointer;
+    color:#e8eaf2;font-family:inherit;
+    background:linear-gradient(180deg,#171a26,#11131c);
+    border:1px solid rgba(255,255,255,.075);
+    border-radius:18px;
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+  }
+  .mode-btn:hover{
+    transform:translateY(-3px);
+    border-color:rgba(124,92,255,.6);
+    box-shadow:0 18px 40px -20px rgba(124,92,255,.95);
+    background:linear-gradient(180deg,#1b1f2d,#13161f);
+  }
+  .mode-btn:active{transform:translateY(-1px)}
+  .badge{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+    padding:8px 11px;border-radius:11px;
+    font-size:11px;font-weight:800;letter-spacing:.09em;
+    color:#cfd4ff;background:rgba(124,92,255,.16);
+    border:1px solid rgba(124,92,255,.35);
+  }
+  .badge .arr{color:#39d0ff;font-size:12px}
+  .mode-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .mode-text b{font-size:15px;font-weight:650;letter-spacing:-.01em}
+  .mode-text small{font-size:12.5px;color:#7d84a0}
+  .chev{margin-left:auto;color:#5b6180;font-size:20px;line-height:1}
+
+  /* ---------- Quiz ---------- */
+  .quiz-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px}
+  .back{
+    background:none;border:none;color:#8b90a8;cursor:pointer;font-family:inherit;
+    font-size:13.5px;padding:6px 0;transition:color .15s;
+  }
+  .back:hover{color:#c9cdf0}
+  .counter{font-size:12.5px;color:#7d84a0;font-variant-numeric:tabular-nums}
+
+  .progress{height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;margin-bottom:26px}
+  .progress i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#7c5cff,#39d0ff);transition:width .35s cubic-bezier(.4,0,.2,1)}
+
+  .card{
+    background:linear-gradient(180deg,#151824,#0f111a);
+    border:1px solid rgba(255,255,255,.075);
+    border-radius:22px;padding:26px 22px 22px;
+    box-shadow:0 30px 60px -40px rgba(0,0,0,.9);
+  }
+  .q-label{
+    font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;
+    color:#7c5cff;font-weight:700;margin-bottom:14px;
+  }
+  .q-word{
+    font-size:clamp(26px,6.4vw,38px);font-weight:750;letter-spacing:-.02em;
+    line-height:1.15;margin:0 0 22px;word-break:break-word;
+  }
+
+  .answer-input{
+    width:100%;padding:16px 18px;font-size:16px;font-family:inherit;
+    color:#eef0ff;background:#0a0c13;
+    border:1.5px solid rgba(255,255,255,.1);border-radius:14px;
+    outline:none;transition:border-color .18s,box-shadow .18s,background .18s;
+  }
+  .answer-input::placeholder{color:#5b6180}
+  .answer-input:focus{border-color:#7c5cff;box-shadow:0 0 0 4px rgba(124,92,255,.16)}
+  .answer-input:disabled{opacity:1}
+  .answer-input.is-ok{border-color:#2ecc71;box-shadow:0 0 0 4px rgba(46,204,113,.14);color:#b6f5cf}
+  .answer-input.is-bad{border-color:#ff5c7a;box-shadow:0 0 0 4px rgba(255,92,122,.14);color:#ffc2cd}
+
+  .feedback{margin-top:16px;font-size:14.5px;display:flex;align-items:center;gap:9px;line-height:1.4}
+  .feedback .fb-icon{
+    width:22px;height:22px;flex:0 0 22px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;
+  }
+  .feedback.ok{color:#5be08e}
+  .feedback.ok .fb-icon{background:rgba(46,204,113,.18);color:#5be08e}
+  .feedback.bad{color:#ff7f96}
+  .feedback.bad .fb-icon{background:rgba(255,92,122,.18);color:#ff7f96}
+  .feedback b{color:#fff;font-weight:650}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:14px 22px;border-radius:14px;border:1px solid transparent;
+    font-family:inherit;font-size:14.5px;font-weight:650;cursor:pointer;
+    transition:transform .16s,box-shadow .16s,background .16s,border-color .16s;
+    width:100%;margin-top:18px;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{
+    background:linear-gradient(135deg,#7c5cff,#5a7bff);
+    color:#fff;box-shadow:0 16px 34px -18px rgba(124,92,255,1);
+  }
+  .btn.primary:hover{box-shadow:0 22px 42px -18px rgba(124,92,255,1);transform:translateY(-2px)}
+  .btn.ghost{
+    background:rgba(255,255,255,.045);color:#c9cdf0;border-color:rgba(255,255,255,.1);
+  }
+  .btn.ghost:hover{background:rgba(255,255,255,.085);border-color:rgba(255,255,255,.2)}
+
+  /* ---------- Result ---------- */
+  .result-card{text-align:center;padding:34px 22px 26px}
+  .score-big{
+    font-size:clamp(42px,11vw,62px);font-weight:800;letter-spacing:-.03em;line-height:1;
+    background:linear-gradient(135deg,#ffffff,#9db0ff 55%,#7fe3ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    font-variant-numeric:tabular-nums;
+  }
+  .score-pct{margin-top:8px;font-size:14px;color:#7d84a0;letter-spacing:.04em}
+  .score-msg{margin:14px 0 0;font-size:15.5px;color:#c9cdf0}
+  .mode-tag{
+    display:inline-block;margin-bottom:18px;padding:6px 13px;border-radius:99px;
+    font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;
+    color:#cfd4ff;background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.32);
+  }
+
+  .share-card{
+    margin-top:24px;padding:18px;border-radius:18px;text-align:left;
+    background:rgba(124,92,255,.07);
+    border:1px dashed rgba(124,92,255,.4);
+  }
+  .share-card p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#d5d9f5;word-break:break-word}
+  .share-card .btn{margin-top:0}
+
+  .wrong-title{margin:26px 0 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#7d84a0;font-weight:700;text-align:left}
+  .wrong-list{display:flex;flex-direction:column;gap:8px;text-align:left}
+  .wrong-item{
+    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    padding:12px 15px;border-radius:13px;
+    background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);
+    font-size:14px;
+  }
+  .wrong-item .en{font-weight:650;color:#eef0ff}
+  .wrong-item .ru{color:#8b90a8}
+
+  /* ---------- Dictionary ---------- */
+  .dict-search{
+    width:100%;padding:15px 18px;font-size:15px;font-family:inherit;
+    color:#eef0ff;background:#0d0f18;
+    border:1.5px solid rgba(255,255,255,.09);border-radius:14px;
+    outline:none;margin-bottom:18px;transition:border-color .18s,box-shadow .18s;
+  }
+  .dict-search::placeholder{color:#5b6180}
+  .dict-search:focus{border-color:#7c5cff;box-shadow:0 0 0 4px rgba(124,92,255,.15)}
+
+  .dict-grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:620px){.dict-grid{grid-template-columns:1fr 1fr}}
+
+  .dict-item{
+    display:flex;flex-direction:column;gap:5px;
+    padding:15px 17px;border-radius:15px;
+    background:linear-gradient(180deg,#141723,#0f111a);
+    border:1px solid rgba(255,255,255,.065);
+    transition:border-color .18s,transform .18s,background .18s;
+  }
+  .dict-item:hover{
+    border-color:rgba(124,92,255,.45);transform:translateY(-2px);
+    background:linear-gradient(180deg,#181c2a,#11131d);
+  }
+  .dict-en{font-size:16px;font-weight:700;letter-spacing:-.01em;color:#eef0ff}
+  .dict-ru{font-size:13.5px;color:#8b90a8;line-height:1.4}
+  .dict-empty{padding:30px 4px;text-align:center;color:#5b6180;font-size:14px}
+
+  .foot{margin-top:34px;text-align:center;font-size:12px;color:#4d5370}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <button class="logo" id="home-btn" title="В меню">EW</button>
+    <div>
+      <h1>Изучение English-Word</h1>
+      <p class="sub">Тренажёр английских слов</p>
+    </div>
+  </header>
+
+  <!-- ================= MENU ================= -->
+  <main id="screen-menu" class="screen">
+    <div class="menu">
+      <button class="mode-btn" data-mode="ru-en">
+        <span class="badge">RU<span class="arr">→</span>EN</span>
+        <span class="mode-text">
+          <b>Дано: Русский — Вы: Английский</b>
+          <small>Напиши английское слово</small>
+        </span>
+        <span class="chev">›</span>
+      </button>
+
+      <button class="mode-btn" data-mode="en-ru">
+        <span class="badge">EN<span class="arr">→</span>RU</span>
+        <span class="mode-text">
+          <b>Дано: Английский — Вы: Русский</b>
+          <small>Напиши перевод по-русски</small>
+        </span>
+        <span class="chev">›</span>
+      </button>
+
+      <button class="mode-btn" id="dict-btn">
+        <span class="badge" style="color:#9be9ff;background:rgba(57,208,255,.14);border-color:rgba(57,208,255,.35)">📖</span>
+        <span class="mode-text">
+          <b>Словарь</b>
+          <small>Все 26 слов с переводом</small>
+        </span>
+        <span class="chev">›</span>
+      </button>
+    </div>
+    <p class="foot">Регистр букв не важен • несколько переводов через запятую — подойдёт любой</p>
+  </main>
+
+  <!-- ================= QUIZ ================= -->
+  <main id="screen-quiz" class="screen" hidden>
+    <div class="quiz-head">
+      <button class="back" id="quiz-back">← В меню</button>
+      <span class="counter" id="q-counter"></span>
+    </div>
+    <div class="progress"><i id="q-progress"></i></div>
+
+    <div class="card">
+      <div class="q-label" id="q-label"></div>
+      <h2 class="q-word" id="q-word"></h2>
+
+      <input class="answer-input" id="answer" type="text" autocomplete="off"
+             autocapitalize="off" spellcheck="false" placeholder="Твой ответ…">
+
+      <div class="feedback" id="feedback" hidden></div>
+
+      <button class="btn primary" id="check-btn">Проверить</button>
+      <button class="btn primary" id="next-btn" hidden>Далее →</button>
+    </div>
+  </main>
+
+  <!-- ================= RESULT ================= -->
+  <main id="screen-result" class="screen" hidden>
+    <div class="card result-card">
+      <div class="mode-tag" id="result-mode"></div>
+      <div class="score-big" id="score-big">0/0</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <p class="score-msg" id="score-msg"></p>
+
+      <div class="share-card">
+        <p id="share-text"></p>
+        <button class="btn ghost" id="copy-btn">Скопировать текст</button>
+      </div>
+
+      <div id="wrong-block" hidden>
+        <div class="wrong-title">Слова, которые стоит повторить</div>
+        <div class="wrong-list" id="wrong-list"></div>
+      </div>
+
+      <button class="btn primary" id="again-btn">Пройти ещё раз</button>
+      <button class="btn ghost" id="result-home">В меню</button>
+    </div>
+  </main>
+
+  <!-- ================= DICTIONARY ================= -->
+  <main id="screen-dict" class="screen" hidden>
+    <div class="quiz-head">
+      <button class="back" id="dict-back">← В меню</button>
+      <span class="counter" id="dict-count"></span>
+    </div>
+    <input class="dict-search" id="dict-search" type="text" placeholder="Поиск по слову или переводу…" autocomplete="off">
+    <div class="dict-grid" id="dict-grid"></div>
+    <div class="dict-empty" id="dict-empty" hidden>Ничего не найдено 🙈</div>
+  </main>
+
+</div>
+
+<script>
+/* ================= ДАННЫЕ ================= */
+const WORDS = [
+  { en: "Floral",        ru: "Цветастый" },
+  { en: "Striped",       ru: "Полосатый" },
+  { en: "Checked",       ru: "Клетчатый, в клеточку" },
+  { en: "Plain",         ru: "Простой, незамысловатый" },
+  { en: "Polka-dot",     ru: "В горошек" },
+  { en: "Patterned",     ru: "Узорчатый" },
+  { en: "Baggy",         ru: "Мешковатый, обвисший" },
+  { en: "Elegant",       ru: "Элегантный, изысканный" },
+  { en: "Tight-fitting", ru: "Облегающий, обтягивающий" },
+  { en: "Loose-fitting", ru: "Свободный, просторный" },
+  { en: "Casual",        ru: "Повседневный" },
+  { en: "Smart",         ru: "Нарядный, красивый" },
+  { en: "Sporty",        ru: "Спортивный" },
+  { en: "Scruffy",       ru: "Неряшливый, грязный" },
+  { en: "Velvet",        ru: "Бархат" },
+  { en: "Leather",       ru: "Кожа" },
+  { en: "Silk",          ru: "Шёлк" },
+  { en: "Cotton",        ru: "Хлопок" },
+  { en: "Wool",          ru: "Шерсть" },
+  { en: "Nylon",         ru: "Синтетика" },
+  { en: "Linen",         ru: "Лён" },
+  { en: "Ridiculous",    ru: "Нелепый, смехотворный" },
+  { en: "Classy",        ru: "Стильный, шикарный, первоклассный" },
+  { en: "Weird",         ru: "Чудный, странный" },
+  { en: "Old-fashioned", ru: "Старомодный" },
+  { en: "Fashionable",   ru: "Модный, стильный" }
+];
+
+/* ================= УТИЛИТЫ ================= */
+const $ = (sel, root = document) => root.querySelector(sel);
+
+const norm = (s) => String(s)
+  .toLowerCase()
+  .replace(/ё/g, "е")
+  .replace(/[-–—]/g, " ")
+  .replace(/[^a-zа-я0-9\s]/g, " ")
+  .replace(/\s+/g, " ")
+  .trim();
+
+const variants = (str) => str.split(",").map(norm).filter(Boolean);
+
+function isCorrect(userAnswer, word, mode) {
+  const target = mode === "ru-en" ? word.en : word.ru;
+  const vars = variants(target);
+  const parts = String(userAnswer).split(",").map(norm).filter(Boolean);
+  if (!parts.length) return false;
+  return parts.some(p => vars.some(v => v === p));
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const esc = (s) => String(s).replace(/[&<>"']/g, c => (
+  { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+));
+
+/* ================= СОСТОЯНИЕ ================= */
+const state = { mode: "ru-en", queue: [], idx: 0, score: 0, wrong: [], answered: false };
+
+const screens = {
+  menu:   $("#screen-menu"),
+  quiz:   $("#screen-quiz"),
+  result: $("#screen-result"),
+  dict:   $("#screen-dict")
+};
+
+function show(name) {
+  Object.entries(screens).forEach(([k, el]) => { el.hidden = (k !== name); });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ================= МЕНЮ ================= */
+document.querySelectorAll(".mode-btn[data-mode]").forEach(btn => {
+  btn.addEventListener("click", () => startQuiz(btn.dataset.mode));
+});
+$("#dict-btn").addEventListener("click", openDictionary);
+$("#home-btn").addEventListener("click", () => show("menu"));
+
+/* ================= ТЕСТ ================= */
+function startQuiz(mode) {
+  state.mode = mode;
+  state.queue = shuffle(WORDS);
+  state.idx = 0;
+  state.score = 0;
+  state.wrong = [];
+  state.answered = false;
+  show("quiz");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (state.idx >= state.queue.length) { showResult(); return; }
+
+  const w = state.queue[state.idx];
+  const isRuEn = state.mode === "ru-en";
+
+  $("#q-counter").textContent = `Слово ${state.idx + 1} из ${state.queue.length}`;
+  $("#q-progress").style.width = (state.idx / state.queue.length * 100) + "%";
+  $("#q-label").textContent = isRuEn
+    ? "Дано: Русский → Вы: Английский"
+    : "Дано: Английский → Вы: Русский";
+  $("#q-word").textContent = isRuEn ? w.ru : w.en;
+
+  const input = $("#answer");
+  input.value = "";
+  input.disabled = false;
+  input.className = "answer-input";
+  input.placeholder = isRuEn ? "Напиши по-английски…" : "Напиши по-русски…";
+
+  $("#feedback").hidden = true;
+  $("#feedback").className = "feedback";
+  $("#check-btn").hidden = false;
+  $("#next-btn").hidden = true;
+
+  state.answered = false;
+  setTimeout(() => input.focus(), 60);
+}
+
+function checkAnswer() {
+  if (state.answered) return;
+  const input = $("#answer");
+  const val = input.value;
+  if (!val.trim()) { input.focus(); return; }
+
+  const w = state.queue[state.idx];
+  const ok = isCorrect(val, w, state.mode);
+  const target = state.mode === "ru-en" ? w.en : w.ru;
+
+  state.answered = true;
+  input.disabled = true;
+
+  const fb = $("#feedback");
+  fb.hidden = false;
+
+  if (ok) {
+    state.score++;
+    fb.className = "feedback ok";
+    fb.innerHTML = `<span class="fb-icon">✓</span><span>Верно!</span>`;
+    input.classList.add("is-ok");
+  } else {
+    state.wrong.push(w);
+    fb.className = "feedback bad";
+    fb.innerHTML = `<span class="fb-icon">✕</span><span>Правильный ответ: <b>${esc(target)}</b></span>`;
+    input.classList.add("is-bad");
+  }
+
+  $("#check-btn").hidden = true;
+  const nextBtn = $("#next-btn");
+  nextBtn.hidden = false;
+  nextBtn.textContent = (state.idx === state.queue.length - 1) ? "Показать результат →" : "Далее →";
+  nextBtn.focus();
+}
+
+function nextQuestion() {
+  if (!state.answered) return;
+  state.idx++;
+  renderQuestion();
+}
+
+$("#check-btn").addEventListener("click", checkAnswer);
+$("#next-btn").addEventListener("click", nextQuestion);
+$("#quiz-back").addEventListener("click", () => show("menu"));
+
+$("#answer").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  if (state.answered) nextQuestion(); else checkAnswer();
+});
+
+/* ================= РЕЗУЛЬТАТ ================= */
+function showResult() {
+  show("result");
+
+  const total = state.queue.length;
+  const score = state.score;
+  const pct = total ? Math.round(score / total * 100) : 0;
+
+  $("#result-mode").textContent = state.mode === "ru-en"
+    ? "Русский → Английский"
+    : "Английский → Русский";
+
+  $("#score-big").textContent = `${score}/${total}`;
+  $("#score-pct").textContent = `${pct}% правильных`;
+
+  let msg = "Стоит повторить словарик 📚";
+  if (pct === 100) msg = "Идеально! Ты знаешь все слова 🏆";
+  else if (pct >= 80) msg = "Отличный результат! 🔥";
+  else if (pct >= 50) msg = "Неплохо! Есть куда расти 💪";
+  $("#score-msg").textContent = msg;
+
+  const url = location.origin + location.pathname;
+  const shareText = `На ${url} я прошел тест на ${score}/${total} слов! Заходи и ты — ${url}`;
+  $("#share-text").textContent = shareText;
+
+  const wrongBlock = $("#wrong-block");
+  const wrongList = $("#wrong-list");
+  if (state.wrong.length) {
+    wrongBlock.hidden = false;
+    wrongList.innerHTML = state.wrong.map(w =>
+      `<div class="wrong-item"><span class="en">${esc(w.en)}</span><span class="ru">${esc(w.ru)}</span></div>`
+    ).join("");
+  } else {
+    wrongBlock.hidden = true;
+    wrongList.innerHTML = "";
+  }
+}
+
+$("#copy-btn").addEventListener("click", async () => {
+  const text = $("#share-text").textContent;
+  const btn = $("#copy-btn");
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+  const old = btn.textContent;
+  btn.textContent = "Скопировано ✓";
+  setTimeout(() => { btn.textContent = old; }, 1500);
+});
+
+$("#again-btn").addEventListener("click", () => startQuiz(state.mode));
+$("#result-home").addEventListener("click", () => show("menu"));
+
+/* ================= СЛОВАРЬ ================= */
+function openDictionary() {
+  show("dict");
+  renderDictionary("");
+  setTimeout(() => $("#dict-search").focus(), 80);
+}
+
+function renderDictionary(query) {
+  const q = norm(query);
+  const list = WORDS.filter(w => !q || norm(w.en).includes(q) || norm(w.ru).includes(q));
+  const grid = $("#dict-grid");
+
+  grid.innerHTML = list.map(w => `
+    <div class="dict-item">
+      <span class="dict-en">${esc(w.en)}</span>
+      <span class="dict-ru">${esc(w.ru)}</span>
+    </div>
+  `).join("");
+
+  $("#dict-count").textContent = `${list.length} из ${WORDS.length}`;
+  $("#dict-empty").hidden = list.length > 0;
+}
+
+$("#dict-search").addEventListener("input", (e) => renderDictionary(e.target.value));
+$("#dict-back").addEventListener("click", () => show("menu"));
+
+/* ================= СТАРТ ================= */
+show("menu");
+</script>
+</body>
+</html>
