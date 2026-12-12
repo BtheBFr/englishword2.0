@@ -178,7 +178,44 @@
     border:1px dashed rgba(124,92,255,.4);
   }
   .share-card p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#d5d9f5;word-break:break-word}
-  .share-card .btn{margin-top:0}
+
+  /* ---- Соцсети ---- */
+  .share-label{
+    font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:#8b90a8;font-weight:700;margin:2px 0 10px;
+  }
+  .share-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+    gap:8px;
+    margin-bottom:12px;
+  }
+  .share-net{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:11px 12px;border-radius:12px;cursor:pointer;
+    font-family:inherit;font-size:13px;font-weight:650;
+    color:#e8eaf2;background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.09);
+    transition:transform .15s,background .15s,border-color .15s,box-shadow .15s;
+    text-decoration:none;
+  }
+  .share-net:hover{
+    transform:translateY(-2px);
+    background:rgba(255,255,255,.09);
+    border-color:rgba(255,255,255,.2);
+  }
+  .share-net .net-ico{
+    font-size:15px;line-height:1;
+  }
+  .share-net.tg:hover{border-color:#2AABEE;box-shadow:0 10px 22px -14px #2AABEE}
+  .share-net.wa:hover{border-color:#25D366;box-shadow:0 10px 22px -14px #25D366}
+  .share-net.vk:hover{border-color:#0077FF;box-shadow:0 10px 22px -14px #0077FF}
+  .share-net.x:hover {border-color:#e8eaf2;box-shadow:0 10px 22px -14px #e8eaf2}
+  .share-net.ok:hover{border-color:#EE8208;box-shadow:0 10px 22px -14px #EE8208}
+  .share-net.sys:hover{border-color:#7c5cff;box-shadow:0 10px 22px -14px #7c5cff}
+
+  .share-actions{display:flex;gap:8px;margin-top:4px}
+  .share-actions .btn{margin-top:0}
 
   .wrong-title{margin:26px 0 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#7d84a0;font-weight:700;text-align:left}
   .wrong-list{display:flex;flex-direction:column;gap:8px;text-align:left}
@@ -299,7 +336,32 @@
 
       <div class="share-card">
         <p id="share-text"></p>
-        <button class="btn ghost" id="copy-btn">Скопировать текст</button>
+
+        <div class="share-label">Поделиться результатом</div>
+        <div class="share-grid" id="share-grid">
+          <button class="share-net tg" data-net="tg">
+            <span class="net-ico">✈️</span> Telegram
+          </button>
+          <button class="share-net wa" data-net="wa">
+            <span class="net-ico">💬</span> WhatsApp
+          </button>
+          <button class="share-net vk" data-net="vk">
+            <span class="net-ico">🅥</span> ВКонтакте
+          </button>
+          <button class="share-net x" data-net="x">
+            <span class="net-ico">𝕏</span> X / Twitter
+          </button>
+          <button class="share-net ok" data-net="ok">
+            <span class="net-ico">🅾</span> Одноклассники
+          </button>
+          <button class="share-net sys" data-net="sys" id="sys-share-btn" hidden>
+            <span class="net-ico">📤</span> Ещё…
+          </button>
+        </div>
+
+        <div class="share-actions">
+          <button class="btn ghost" id="copy-btn">Скопировать текст</button>
+        </div>
       </div>
 
       <div id="wrong-block" hidden>
@@ -389,6 +451,8 @@ function shuffle(arr) {
 const esc = (s) => String(s).replace(/[&<>"']/g, c => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
 ));
+
+const getShareUrl = () => location.origin + location.pathname;
 
 /* ================= СОСТОЯНИЕ ================= */
 const state = { mode: "ru-en", queue: [], idx: 0, score: 0, wrong: [], answered: false };
@@ -524,9 +588,17 @@ function showResult() {
   else if (pct >= 50) msg = "Неплохо! Есть куда расти 💪";
   $("#score-msg").textContent = msg;
 
-  const url = location.origin + location.pathname;
+  const url = getShareUrl();
   const shareText = `На ${url} я прошел тест на ${score}/${total} слов! Заходи и ты — ${url}`;
   $("#share-text").textContent = shareText;
+
+  // системная кнопка "Поделиться" (мобильные)
+  const sysBtn = $("#sys-share-btn");
+  if (navigator.share) {
+    sysBtn.hidden = false;
+  } else {
+    sysBtn.hidden = true;
+  }
 
   const wrongBlock = $("#wrong-block");
   const wrongList = $("#wrong-list");
@@ -541,6 +613,56 @@ function showResult() {
   }
 }
 
+/* ================= ПОДЕЛИТЬСЯ ================= */
+function openShare(net) {
+  const url = getShareUrl();
+  const text = `На ${url} я прошел тест на ${state.score}/${state.queue.length} слов! Заходи и ты — ${url}`;
+  const enc = encodeURIComponent;
+  let shareLink = "";
+
+  switch (net) {
+    case "tg":
+      shareLink = `https://t.me/share/url?url=${enc(url)}&text=${enc(text)}`;
+      break;
+    case "wa":
+      shareLink = `https://wa.me/?text=${enc(text)}`;
+      break;
+    case "vk":
+      shareLink = `https://vk.com/share.php?url=${enc(url)}&title=${enc(text)}`;
+      break;
+    case "x":
+      shareLink = `https://twitter.com/intent/tweet?text=${enc(text)}`;
+      break;
+    case "ok":
+      shareLink = `https://connect.ok.ru/offer?url=${enc(url)}&title=${enc(text)}`;
+      break;
+    case "sys":
+      if (navigator.share) {
+        navigator.share({ text }).catch(() => {});
+      }
+      return;
+  }
+
+  if (!shareLink) return;
+  // Открываем popup-окно
+  const w = 640, h = 560;
+  const left = Math.max(0, (screen.width  - w) / 2);
+  const top  = Math.max(0, (screen.height - h) / 2);
+  const win = window.open(
+    shareLink, "_blank",
+    `popup=yes,width=${w},height=${h},left=${left},top=${top},noopener,noreferrer`
+  );
+  // Если popup заблокирован — открываем в новой вкладке
+  if (!win) window.open(shareLink, "_blank", "noopener,noreferrer");
+}
+
+$("#share-grid").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-net]");
+  if (!btn) return;
+  openShare(btn.dataset.net);
+});
+
+/* ================= КОПИРОВАТЬ ================= */
 $("#copy-btn").addEventListener("click", async () => {
   const text = $("#share-text").textContent;
   const btn = $("#copy-btn");
